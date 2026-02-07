@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>簡單計分板</title>
+  <style>
+    body, html { margin: 0; padding: 0; height: 100vh; overflow: hidden; font-family: sans-serif; }
+    .container { display: flex; height: 100%; flex-direction: row; }
+    .side { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; color: white; user-select: none; }
+    .score { font-size: 25vw; } /* 大數字，根據螢幕寬度調整 */
+    .left { background-color: #e74c3c; } /* 紅色 */
+    .right { background-color: #3498db; } /* 藍色 */
+    .reset { 
+      margin-top: 20px; 
+      padding: 4px 8px; /* 再變小一點 */
+      font-size: 2.5vw; /* 字體再變小 */
+      background-color: rgba(255, 255, 255, 0.9); /* 半透明白，精美感 */
+      color: #333; 
+      border: none; 
+      border-radius: 20px; /* 更圓潤 */
+      cursor: pointer; 
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2); /* 加陰影，精美 */
+      transition: background-color 0.3s, transform 0.1s; /* 過渡效果 */
+    }
+    .reset:hover { 
+      background-color: rgba(255, 255, 255, 1); /* hover 變亮 */
+      transform: scale(1.05); /* 輕微放大 */
+    }
+    .left .reset { border: 1px solid #c0392b; } /* 左邊加紅邊框匹配主題 */
+    .right .reset { border: 1px solid #2980b9; } /* 右邊加藍邊框匹配主題 */
+    @media (orientation: portrait) { /* 強制提示轉橫向 */
+      body::before { content: "請將手機轉為橫向使用"; display: block; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 20px; color: black; }
+      .container { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="side left" id="leftSide">
+      <div class="score" id="leftScore">0</div>
+      <button class="reset" onclick="reset('left', event)">Reset</button>
+    </div>
+    <div class="side right" id="rightSide">
+      <div class="score" id="rightScore">0</div>
+      <button class="reset" onclick="reset('right', event)">Reset</button>
+    </div>
+  </div>
+  <script>
+    let leftScore = 0, rightScore = 0;
+    let tapCount = 0, currentSide = null, timer = null;
+
+    function handleTap(side, event) {
+      // 如果點擊的是 reset 按鈕，忽略加分事件
+      if (event.target.tagName === 'BUTTON') return;
+      
+      if (currentSide !== side) {
+        addScore(); // 如果換邊，先結算上一邊
+        currentSide = side;
+        tapCount = 0;
+      }
+      tapCount++;
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(addScore, 300); // 300ms 內連點累加
+    }
+
+    function addScore() {
+      if (currentSide === 'left') {
+        leftScore += tapCount;
+        document.getElementById('leftScore').textContent = leftScore;
+      } else if (currentSide === 'right') {
+        rightScore += tapCount;
+        document.getElementById('rightScore').textContent = rightScore;
+      }
+      tapCount = 0;
+      currentSide = null;
+    }
+
+    function reset(side, event) {
+      event.stopPropagation(); // 防止事件冒泡到 side div
+      if (side === 'left') {
+        leftScore = 0;
+        document.getElementById('leftScore').textContent = 0;
+      } else if (side === 'right') {
+        rightScore = 0;
+        document.getElementById('rightScore').textContent = 0;
+      }
+      tapCount = 0;
+      currentSide = null;
+      if (timer) clearTimeout(timer);
+    }
+
+    // 綁定點擊事件，並傳入 event
+    document.getElementById('leftSide').addEventListener('click', (event) => handleTap('left', event));
+    document.getElementById('rightSide').addEventListener('click', (event) => handleTap('right', event));
+  </script>
+</body>
+</html>
